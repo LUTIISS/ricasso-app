@@ -18,33 +18,52 @@ nonisolated enum Shell {
             let process = Process()
             process.executableURL = URL(filePath: path)
             process.arguments = arguments
-            let output = Pipe()
-            let errors = Pipe()
-            process.standardOutput = output
-            process.standardError = errors
+            let output = Words()
+            let errors = Words()
+            process.standardOutput = output.pipe
+            process.standardError = errors.pipe
             process.standardInput = FileHandle.nullDevice
+
+            // It is over when macOS says so and nothing more can come. `waitUntilExit` only looks for the end every 65 milliseconds.
+            // It is also the best guess why a command that takes ten was once waited for in vain, for a minute (macOS 27.0.1).
+            let parts = DispatchGroup()
+            parts.enter()
+            process.terminationHandler = { _ in parts.leave() }
             do {
                 try process.run()
             } catch {
+                process.terminationHandler = nil
+                parts.leave()
                 answer.give(Result(status: -1, errors: error.localizedDescription))
                 return
             }
-            DispatchQueue.global(qos: .userInitiated).async {
-                let outputText = String(decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
-                let errorText = String(decoding: errors.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
-                process.waitUntilExit()
-                answer.give(Result(
-                    status: process.terminationStatus,
-                    output: outputText.trimmingCharacters(in: .whitespacesAndNewlines),
-                    errors: errorText.trimmingCharacters(in: .whitespacesAndNewlines)
-                ))
+            // Both at once: a command with a lot to say on one side stands still until somebody listens there.
+            output.listen(in: parts)
+            errors.listen(in: parts)
+            parts.notify(queue: .global(qos: .userInitiated)) {
+                answer.give(Result(status: process.terminationStatus, output: output.text, errors: errors.text))
             }
             if let limit {
                 // `sudo` runs as root and cannot be stopped from here, so the waiting ends, whatever the command does.
-                DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + limit) {
-                    answer.give(Result(status: Result.noAnswer, errors: L("нет ответа за \(Int(limit)) с", "no answer in \(Int(limit)) s")))
-                    if process.isRunning { process.terminate() }
+                DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + limit) { [weak process] in
+                    guard answer.give(Result(status: Result.noAnswer, errors: L("нет ответа за \(Int(limit)) с", "no answer in \(Int(limit)) s"))) else { return }
+                    let isAtWork = process?.isRunning == true
+                    Journal.trouble("no answer from \(URL(filePath: path).lastPathComponent) in \(limit) s, \(isAtWork ? "it is still at work" : "although it has ended")")
+                    if isAtWork { process?.terminate() }
                 }
+            }
+        }
+    }
+
+    /// Everything a command says on one side.
+    private final class Words: @unchecked Sendable {
+        let pipe = Pipe()
+        /// Complete as soon as the group is.
+        private(set) var text = ""
+
+        func listen(in group: DispatchGroup) {
+            DispatchQueue.global(qos: .userInitiated).async(group: group) { [self] in
+                text = String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
             }
         }
     }
@@ -56,12 +75,15 @@ nonisolated enum Shell {
 
         init(_ action: @escaping (Result) -> Void) { self.action = action }
 
-        func give(_ result: Result) {
+        /// `false` when somebody else was quicker.
+        @discardableResult
+        func give(_ result: Result) -> Bool {
             lock.lock()
             let action = action
             self.action = nil
             lock.unlock()
             action?(result)
+            return action != nil
         }
     }
 }

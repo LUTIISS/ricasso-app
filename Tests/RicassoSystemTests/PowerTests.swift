@@ -111,6 +111,17 @@ import Testing
         #expect(await Task.detached { SleepGuardian.waitForEnd(of: pid) }.value == .processEnded)
     }
 
+    /// Some end before the guardian looks, some while it does.
+    @Test(.timeLimit(.minutes(2))) func `the guardian sees the end of every command it starts`() async throws {
+        for _ in 0..<200 {
+            let command = Process()
+            command.executableURL = URL(filePath: "/usr/bin/true")
+            try command.run()
+            let pid = command.processIdentifier
+            #expect(await Task.detached { SleepGuardian.waitForEnd(of: pid) }.value == .processEnded)
+        }
+    }
+
     @Test func `the app knows when it was started as a guardian`() {
         #expect(SleepGuardian.watchedProcess(in: ["Ricasso", SleepGuardian.flag, "123"]) == 123)
         #expect(SleepGuardian.watchedProcess(in: ["Ricasso"]) == nil)
@@ -189,6 +200,20 @@ import Testing
         let result = await Shell.run("/bin/sleep", ["9999"], limit: 0.3)
         #expect(result.status == Shell.Result.noAnswer)
         #expect(ContinuousClock.now - start < .seconds(600))
+    }
+
+    @Test func `hundreds of commands in a row are all heard out`() async {
+        for number in 0..<400 {
+            #expect(await Shell.run("/bin/echo", ["\(number)"], limit: 60) == Shell.Result(status: 0, output: "\(number)"))
+        }
+    }
+
+    /// A pipe holds 64 kilobytes. With more in it the command waits until somebody listens.
+    @Test func `a command with a lot to say on both sides gets to its end`() async {
+        let result = await Shell.run("/bin/sh", ["-c", "head -c 300000 /dev/zero | tr '\\0' e >&2; head -c 300000 /dev/zero | tr '\\0' o"], limit: 60)
+        #expect(result.status == 0)
+        #expect(result.output == String(repeating: "o", count: 300_000))
+        #expect(result.errors == String(repeating: "e", count: 300_000))
     }
 
     @Test func `the answer comes with its words and its code`() async {

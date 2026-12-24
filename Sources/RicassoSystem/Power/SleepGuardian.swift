@@ -73,6 +73,7 @@ public nonisolated enum SleepGuardian {
         process.standardOutput = FileHandle.nullDevice
         process.standardError = FileHandle.nullDevice
         guard (try? process.run()) != nil else { return }
-        process.waitUntilExit()
+        // Not `waitUntilExit`, see `Shell`: nobody is left to help a guardian that waits for ever.
+        _ = waitForEnd(of: process.processIdentifier)
     }
 }

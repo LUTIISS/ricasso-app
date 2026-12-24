@@ -109,7 +109,7 @@ public final class SelfUpdate: UpdateSystem {
         do { try await web.download(Self.releases.appending(path: "download/v\(version)/Ricasso.zip"), to: archive) } catch { throw Trouble.notFetched }
         let content = desk.appending(path: "content", directoryHint: .isDirectory)
         let unpacked = await Shell.run(unpacker[0], unpacker.dropFirst() + [archive.path, content.path], limit: patience)
-        // Not a word from the unpacker: the Mac is standing still. That says nothing about the archive, and later it may work.
+        // Not a word from the unpacker. That says nothing about the archive, and later it may work.
         guard unpacked.status >= 0 else { throw Trouble.notFetched }
         guard unpacked.status == 0 else { throw Unfit.strange }
         let fresh = content.appending(path: "Ricasso.app", directoryHint: .isDirectory)
