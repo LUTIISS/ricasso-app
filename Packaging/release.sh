@@ -30,7 +30,7 @@ mark() { echo "$commit $(sum dist/Ricasso.zip)"; }
 
 if [[ ! -f dist/tried || "$(cat dist/tried)" != "$(mark)" ]]; then
     tested=$(gh run list --repo "$repository" --workflow ci.yml --commit "$commit" --limit 1 --json conclusion --jq '.[0].conclusion')
-    [[ "$tested" == success ]] || fail "CI has not passed on this commit: https://github.com/$repository/commit/$commit"
+    [[ "$tested" == success ]] || fail "CI has not passed on this commit. If it was not started for it: gh workflow run ci.yml -R $repository"
     ./Packaging/build.sh
 
     # The archive is checked the way people get it: unpacked, somewhere else.

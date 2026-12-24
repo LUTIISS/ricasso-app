@@ -4,7 +4,7 @@
 
 **[Download for Mac](https://github.com/LUTIISS/ricasso-app/releases/latest/download/Ricasso.zip)**, 3 MB. macOS 26 or newer, Apple silicon.
 
-[По-русски](#по-русски)
+[![CI](https://github.com/LUTIISS/ricasso-app/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LUTIISS/ricasso-app/actions/workflows/ci.yml) [По-русски](#по-русски)
 
 ![The panel of Ricasso: sleep, volume of every app, load, the last copies](images/panel-en.webp)
 
