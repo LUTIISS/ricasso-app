@@ -25,6 +25,14 @@ commit=$(git rev-parse HEAD)
 state=$(gh release view "$tag" --repo "$repository" --json isDraft --jq .isDraft 2> /dev/null || echo none)
 [[ "$state" != false ]] || fail "$tag is out already, raise Packaging/version."
 
+# The page with its test and the texts may go on changing after a rehearsal, because nothing of them is in the app. The release
+# is then the commit that has been tried, not the latest one.
+if [[ -f dist/tried ]]; then
+    tried=$(cut -d ' ' -f 1 dist/tried)
+    beside=(':!site' ':!images' ':!*.md' ':!Packaging/site.sh' ':!Packaging/release.sh' ':!Tests/RicassoSystemTests/SiteTests.swift')
+    if git diff --quiet "$tried" "$commit" -- . "${beside[@]}" 2> /dev/null; then commit="$tried"; fi
+fi
+
 # Which archive this is, and of which commit.
 mark() { echo "$commit $(sum dist/Ricasso.zip)"; }
 
@@ -60,7 +68,7 @@ fi
 
 # The one with the old number was for the clean Macs only.
 gh release delete-asset "$tag" Ricasso-old.zip --repo "$repository" --yes 2> /dev/null || true
-gh release edit "$tag" --repo "$repository" --draft=false --latest > /dev/null
+gh release edit "$tag" --repo "$repository" --draft=false --latest --target "$commit" --notes-file "$notes" > /dev/null
 
 # And what people download is what was built here.
 curl -fsSL "https://github.com/$repository/releases/download/$tag/Ricasso.zip" -o dist/downloaded.zip

@@ -85,7 +85,8 @@ the run.
 A release is signed on the Mac of the maintainer and not on GitHub, because that is where the certificate stays. Whoever gets
 hold of the repository or of the account still cannot hand out an app that the installed ones would accept. The archive
 waits in a draft, the workflow `Clean Mac` tries it, and there the same app comes with the number 0.0.1 and has to bring itself
-up to the latest release. Only then the draft is published.
+up to the latest release. Only then the draft is published. The page and the texts may change after a rehearsal, because they
+are not in the app: the release is the commit that was tried. Any other change needs a new rehearsal.
 
 The certificate is not a paid one from Apple, so macOS stops the app at the first start. The page, the readme and the release
 notes say what to do then.
