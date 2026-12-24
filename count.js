@@ -40,10 +40,13 @@ function start() {
   let wasSeen = since !== null
   const seconds = () => Math.round((before + (since === null ? 0 : performance.now() - since)) / 1000)
 
+  // Whoever scans new addresses opens the page in a real browser as well, waits a moment and is gone. A person moves something.
+  let isAlive = false
+
   let last = ''
   /** Everything there is to say, every time: so it does no harm when a message gets lost. */
   const tell = (click = null) => {
-    if (!wasSeen) return
+    if (!wasSeen || !isAlive) return
     const message = JSON.stringify({ ...known, furthest, seconds: seconds(), click })
     if (message === last) return
     last = click ? '' : message
@@ -59,6 +62,15 @@ function start() {
   }, { threshold: 1 })
   for (const section of sections) watch.observe(section.firstElementChild)
 
+  let isReady = false
+  const signs = ['pointermove', 'pointerdown', 'touchmove', 'wheel', 'keydown', 'click']
+  const onLife = () => {
+    isAlive = true
+    for (const sign of signs) removeEventListener(sign, onLife)
+    if (isReady) tell()
+  }
+  for (const sign of signs) addEventListener(sign, onLife, { passive: true })
+
   const onClick = (event) => {
     if (!(event.target instanceof Element) || event.button > 1) return
     const link = event.target.closest('a')
@@ -73,7 +85,10 @@ function start() {
   addEventListener('auxclick', onClick)
 
   // The page comes first.
-  const begin = () => setTimeout(tell, 1500)
+  const begin = () => setTimeout(() => {
+    isReady = true
+    tell()
+  }, 1500)
   if (document.readyState === 'complete') begin()
   else addEventListener('load', begin)
 
