@@ -9,6 +9,8 @@ public final class StandInPrograms: ProgramsSystem {
     public var orphans: [String: [Trace]]
     public var spots: [CacheSpot]
     public var sizes: [String: Int64]
+    /// Runs while the size of a path is being found.
+    public var duringMeasuring: (String) async -> Void = { _ in }
     /// Paths of apps that are open.
     public var running: Set<String> = []
     /// Why an app does not close when it is asked to.
@@ -109,7 +111,10 @@ public final class StandInPrograms: ProgramsSystem {
         return spots.filter { isThere($0.path) }
     }
 
-    public func size(of path: String) async -> Int64? { sizes[path] }
+    public func size(of path: String) async -> Int64? {
+        await duringMeasuring(path)
+        return Task.isCancelled ? nil : sizes[path]
+    }
     public func isOpen(_ app: InstalledApp, taking paths: [String]) -> Bool { running.contains(app.path) }
 
     public func close(_ app: InstalledApp, taking paths: [String]) async -> String? {

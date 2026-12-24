@@ -177,7 +177,9 @@ from apps, only things inside of a short list of folders can be moved at all, wh
 deleted here. Everything goes to the Trash the way Finder does it, with a password for what belongs to the administrator,
 and one press brings it back.
 
-**The idle cost is close to zero**, 0.15 % of a core with everything closed.
+**The idle cost is close to zero**, 0.15 % of a core with everything closed. Finding out how much room every app takes means
+reading all of its folders, so that goes on only while the window is open (`Programs.isWatched`). The walk on the clean Mac
+measures the load at the end and fails above two percent.
 
 **Updates.** Once a day the app asks GitHub for the address of the latest release, fetches the archive when the number is
 higher, and puts it in its own place (`Updates` decides, `SelfUpdate` does it). It follows wherever GitHub leads, so the

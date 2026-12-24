@@ -214,6 +214,36 @@ import Testing
         #expect(programs.sizes["/Applications/Xcode.app"] == 5_480_000_000)
     }
 
+    @Test func `with the window closed no folder is read, and nothing is forgotten`() async {
+        var read: [String] = []
+        disk.duringMeasuring = { [programs] path in
+            read.append(path)
+            // Closed in the middle of the second app.
+            if read.count == 2 { programs.isWatched = false }
+        }
+        await programs.load()
+        await programs.measured()
+        #expect(read.count == 2)
+        #expect(programs.sizes.count == 1)
+        programs.isWatched = true
+        await programs.measured()
+        // The one that was cut short is read once more, from the beginning.
+        #expect(read.count == disk.apps.count + 1)
+        #expect(Set(programs.sizes.keys) == Set(disk.apps.map(\.path)))
+    }
+
+    @Test func `closed and opened again at once, the window does not wait for its sizes in vain`() async {
+        disk.duringMeasuring = { [programs] _ in
+            programs.isWatched = false
+            programs.isWatched = true
+        }
+        await programs.load()
+        for _ in 0..<50 where programs.sizes.count < disk.apps.count { await programs.measured() }
+        disk.duringMeasuring = { _ in }
+        for _ in 0..<50 where programs.sizes.count < disk.apps.count { await programs.measured() }
+        #expect(programs.sizes.count == disk.apps.count)
+    }
+
     @Test func `only what is chosen goes, and the app leaves the list`() async throws {
         try await open(sketch)
         programs.toggle([library + "Preferences/com.bohemiancoding.sketch3.plist"])

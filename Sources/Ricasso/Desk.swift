@@ -176,7 +176,11 @@ final class Desk {
         window.open(page)
     }
 
-    private func watchLoad() { monitor.isWatched = panel.isVisible || window.isSeen }
+    private func watchLoad() {
+        monitor.isWatched = panel.isVisible || window.isSeen
+        // Also when it is covered: whoever waits for the sizes may do something else meanwhile.
+        programs.isWatched = window.isOpen
+    }
 
     /// The state may have changed while nobody was looking.
     private func lookAround() {

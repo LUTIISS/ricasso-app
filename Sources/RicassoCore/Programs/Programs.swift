@@ -105,6 +105,15 @@ public final class Programs {
     public private(set) var leftovers: [(id: String, traces: [Trace])] = []
     public private(set) var caches: [CacheSpot] = []
 
+    /// Somebody can see the sizes. Finding them means reading every folder of every app, and nobody should pay for that with the
+    /// window closed. What is left over goes on when it opens again.
+    @ObservationIgnored public var isWatched = true {
+        didSet {
+            guard isWatched != oldValue else { return }
+            if isWatched { measure([]) } else { measuring?.cancel() }
+        }
+    }
+
     /// Every section has check marks of its own: they are still there after a visit to another one.
     private var choices: [Section: Set<String>] = [:]
     public private(set) var isWorking = false
@@ -229,13 +238,15 @@ public final class Programs {
     private func measure(_ paths: [String]) {
         let wanted = paths.filter { path in measuredAt[path].map { now().timeIntervalSince($0) >= Self.freshness } ?? true }
         unmeasured = wanted + unmeasured.filter { !wanted.contains($0) }
-        guard measuring == nil, !unmeasured.isEmpty else { return }
+        guard isWatched, measuring == nil, !unmeasured.isEmpty else { return }
         measuring = Task { [weak self, system] in
-            while let path = self?.nextToMeasure() {
+            while !Task.isCancelled, let path = self?.nextToMeasure() {
                 let size = await system.size(of: path)
-                self?.note(size, of: path)
+                if Task.isCancelled { self?.unmeasured.insert(path, at: 0) } else { self?.note(size, of: path) }
             }
             self?.measuring = nil
+            // Opened again before the last folder was let go.
+            self?.measure([])
         }
     }
 
