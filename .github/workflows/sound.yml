@@ -1,0 +1,56 @@
+name: Sound
+
+# By hand, for questions about Core Audio that one try does not answer.
+#
+#   taps     how often does it make a tap that mutes an app and delivers nothing?
+#   faders   the same through the app: a sound is turned down again and again, and measured
+on:
+  workflow_dispatch:
+    inputs:
+      taps:
+        description: How many taps of each kind
+        default: "100"
+      rounds:
+        description: How many rounds with the app, three times down and up in each
+        default: "20"
+
+permissions:
+  contents: read
+
+jobs:
+  taps:
+    name: Taps on ${{ matrix.machine }}
+    if: inputs.taps != '0'
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [macos-26, xcode-27]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/loopback
+      - env:
+          TAPS: ${{ inputs.taps }}
+        run: ./Tests/CleanMac/taps.sh "$TAPS"
+
+  faders:
+    name: Faders on ${{ matrix.machine }}
+    if: inputs.rounds != '0'
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [macos-26, xcode-27]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build it, with a certificate made on the spot
+        run: |
+          ./Packaging/make-certificate.sh
+          ./Packaging/build.sh
+          ditto dist/Ricasso.app /Applications/Ricasso.app
+      - uses: ./.github/actions/loopback
+      - env:
+          ROUNDS: ${{ inputs.rounds }}
+        run: ./Tests/CleanMac/faders.sh "$ROUNDS"

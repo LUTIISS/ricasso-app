@@ -3,7 +3,7 @@ import Foundation
 import RicassoCore
 
 /// Shortcuts that work in every app. Needs no permission: macOS delivers only the combinations we ask for.
-public final class Hotkeys {
+@MainActor public final class Hotkeys {
     public enum Failure: Error, Equatable {
         /// Another app holds this combination.
         case taken

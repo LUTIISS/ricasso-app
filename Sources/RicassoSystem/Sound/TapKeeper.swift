@@ -165,9 +165,9 @@ final class TapKeeper {
         }
     }
 
-    /// Now and then Core Audio makes a tap that mutes the app and never delivers a sound: seen on macOS 26, once in a dozen. It
-    /// answers like any other, so the only proof is a sound that has come through. Without one the tap is made anew, ever
-    /// more slowly and not for good, because the app may really be playing silence.
+    /// Seen once, on macOS 26, and never explained: a tap that mutes the app and does not deliver a single sound. It answers like
+    /// any other, so the only proof is a sound that has come through. Without one the tap is made anew, ever more slowly and
+    /// not for good, because the app may really be playing silence.
     private func settleDoubt(_ entry: inout Entry, of id: String, _ app: AppSound, _ gain: Float) throws {
         let deaf = entry.taps.filter { !$0.value.hasHeard }.keys
         // Whoever is muted is not missed.

@@ -76,7 +76,7 @@ public enum Pasteboard {
 
 /// Remembers who was in front a moment ago. A copy is noticed up to half a second after it was made, and by then the user
 /// may already be in another app.
-public final class FrontApps {
+@MainActor public final class FrontApps {
     private var current: AppReference?
     private var previous: (app: AppReference, until: Date)?
     private var observer: (any NSObjectProtocol)?

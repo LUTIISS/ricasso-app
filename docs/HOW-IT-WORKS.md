@@ -117,9 +117,10 @@ line, and both are tested without Core Audio. What was learned the hard way:
 - When the sound server restarts, it forgets every listener.
 - An app at full volume is not touched at all: macOS shows an indicator for as long as a tap lives, and a running tap keeps
   the Mac from falling asleep.
-- Now and then macOS 26 makes a tap that mutes the app and delivers nothing, and it answers like any other. So a tap has to
-  prove itself: if no sound has come through half a second after it was made, it is made anew, at most five times and ever more
-  slowly (`TapKeeper.patience`), because an app may really be playing silence.
+- Once, on a clean Mac with macOS 26, a tap muted the app and delivered nothing for as long as it lived, and it answered like any
+  other. Hundreds of taps made on purpose did not do it again (the workflow `Sound`), so the reason is not known. A tap has to
+  prove itself all the same: if no sound has come through half a second after it was made, it is made anew, at most five times
+  and ever more slowly (`TapKeeper.patience`), because an app may really be playing silence.
 - Zero is a volume like any other. A tap that only mutes (`CATapMuted`) and is read by nobody does nothing on macOS 27: the
   app plays on at full volume. So a muted app goes through a running tap with a volume of zero. When it falls quiet, the tap
   is stopped and started anew: then it waits for the next sound without running, and lets the Mac sleep.

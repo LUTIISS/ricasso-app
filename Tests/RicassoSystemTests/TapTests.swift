@@ -169,7 +169,7 @@ private func playing(on outputs: AudioObject..., recordingFrom inputs: [AudioObj
         #expect(journal.alive.map(\.gain) == [0.5])
     }
 
-    /// macOS 26 does that now and then: the app is mute, and nobody has muted it.
+    /// Seen once on macOS 26: the app is mute, and nobody has muted it.
     @Test func `a tap that swallows the sound is made anew half a second later`() throws {
         journal.deaf = 1
         show(playing(on: speakers))

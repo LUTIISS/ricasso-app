@@ -4,26 +4,10 @@
 #
 # Only for a machine that nobody uses, see .github/actions/clean-mac. Usage: walk.sh <folder for the pictures>
 set -uo pipefail
-[[ -n "${CI:-}" ]] || { echo "This takes over the pointer, the keyboard, the clipboard and the sound. It runs on GitHub, see .github/actions/clean-mac." >&2; exit 1; }
 here="$(cd "$(dirname "$0")" && pwd)"
 out="${1:?the folder for the pictures}"
 mkdir -p "$out"
-problems=0
-
-fine() { echo "fine: $1"; }
-wrong() { echo "::error::$1"; problems=$((problems + 1)); }
-look() {
-    sleep "${2:-1.5}"
-    screencapture -x "$out/$1.png"
-    pgrep -x Ricasso > /dev/null || wrong "The app is gone at: $1"
-}
-hand() { /tmp/hand com.sergeyaik.ricasso "$@" || wrong "Could not: $*"; }
-reads() { if /tmp/hand com.sergeyaik.ricasso has "$1" > /dev/null; then fine "it says: $1"; else wrong "It does not say: $1"; fi; }
-keys() { osascript -e "tell application \"System Events\" to keystroke \"$1\" using {$2}" || wrong "Could not press $1"; }
-key() { osascript -e "tell application \"System Events\" to key code $1" || wrong "Could not press the key $1"; }
-in_front() { osascript -e 'tell application "System Events" to name of first process whose frontmost is true'; }
-
-swiftc -O -o /tmp/hand "$here/hand.swift" || exit 1
+. "$here/tools.sh"
 
 echo "=== The first start"
 open /Applications/Ricasso.app
@@ -86,23 +70,7 @@ pkill TextEdit
 echo "=== The sound"
 if system_profiler SPAudioDataType | grep -q "BlackHole 2ch"; then
     SwitchAudioSource -t output -s "BlackHole 2ch" > /dev/null
-    # level [seconds] [what]: how loud it is. While macOS waits for an answer about the microphone, the device stands still.
-    level() {
-        sox -q -t coreaudio "BlackHole 2ch" -n trim 0 "${1:-1.5}" stat > /tmp/level.txt 2>&1 &
-        local pid=$!
-        for _ in $(seq 1 60); do jobs -r -p | grep -q "^$pid$" || break; sleep 0.2; done
-        if jobs -r -p | grep -q "^$pid$"; then kill -9 $pid; echo stuck; return; fi
-        awk -v what="${2:-RMS     amplitude}" 'index($0, what) == 1 { print $NF }' /tmp/level.txt
-    }
-    between() { if awk -v v="$2" -v a="$3" -v b="$4" 'BEGIN { exit !(v ~ /^-?[0-9.]+$/ && v + 0 >= a && v + 0 <= b) }'; then fine "$1: $2"; else wrong "$1: $2 instead of $3 to $4"; fi; }
-
-    app=/Applications/Tone.app/Contents
-    mkdir -p "$app/MacOS"
-    plutil -create xml1 "$app/Info.plist"
-    for pair in CFBundleIdentifier=com.example.tone CFBundleName=Tone CFBundleExecutable=Tone CFBundlePackageType=APPL CFBundleShortVersionString=1.0; do
-        plutil -insert "${pair%%=*}" -string "${pair#*=}" "$app/Info.plist"
-    done
-    swiftc -O -o "$app/MacOS/Tone" "$here/Tone.swift" && codesign --force --sign - /Applications/Tone.app
+    make_tone
     open /Applications/Tone.app
     sleep 4
     loud=$(level)
@@ -205,6 +173,7 @@ at_login() { sudo sfltool dumpbtm 2> /dev/null | grep -A 8 "Name: Ricasso" | gre
 hand click Open
 sleep 3
 at_login && fine "it opens at login from now on" || { wrong "It does not open at login"; sudo sfltool dumpbtm | grep -B 2 -A 12 Ricasso; }
+key 53
 
 shelf=~/Library/"Application Support"/Ricasso/Update
 number() { plutil -extract CFBundleShortVersionString raw "$1/Contents/Info.plist" 2> /dev/null; }

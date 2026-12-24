@@ -1,6 +1,8 @@
 // swift-tools-version: 6.2
 import PackageDescription
 
+// A public class with an `isolated deinit` says `@MainActor` all the same: in optimized builds the compiler of Xcode 26 forgets the
+// default as soon as another module uses the class.
 let mainActorByDefault: [SwiftSetting] = [.defaultIsolation(MainActor.self)]
 
 let package = Package(

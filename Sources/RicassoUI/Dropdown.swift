@@ -28,7 +28,7 @@ struct ChoiceGroup {
 /// These are not the menus of macOS. Those open next to the arrow and not under the key it belongs to, indent every line
 /// differently depending on what else is in the list, and look like a visitor on the dark glass.
 @Observable
-public final class Dropdown {
+@MainActor public final class Dropdown {
     struct Opened {
         let name: String
         /// Of the key the list belongs to, in the coordinates of the window.

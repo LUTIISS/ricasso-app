@@ -3,7 +3,7 @@ import IOKit.ps
 import RicassoCore
 
 /// The charge and whether the Mac runs on it. Silent on Macs without a battery.
-public final class BatteryWatcher {
+@MainActor public final class BatteryWatcher {
     private var source: CFRunLoopSource?
     private let onChange: (Battery?) -> Void
 

@@ -1,8 +1,8 @@
 #!/bin/bash
 # Lets a small app hum and taps it again and again: how many of the taps deliver nothing? Only for a machine that nobody uses, see
-# the workflow "Taps". Usage: taps.sh [rounds]
+# the workflow "Sound". Usage: taps.sh [rounds]
 set -uo pipefail
-[[ -n "${CI:-}" ]] || { echo "This makes noise and answers a dialog of macOS. It runs on GitHub, see the workflow Taps." >&2; exit 1; }
+[[ -n "${CI:-}" ]] || { echo "This makes noise and answers a dialog of macOS. It runs on GitHub, see the workflow Sound." >&2; exit 1; }
 here="$(cd "$(dirname "$0")" && pwd)"
 
 bundle() { # <path> <identifier> <name>

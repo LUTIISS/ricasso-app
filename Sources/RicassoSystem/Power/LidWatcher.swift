@@ -3,7 +3,7 @@ import IOKit
 import IOKit.pwr_mgt
 
 /// Calls back when the lid is opened or closed.
-public final class LidWatcher {
+@MainActor public final class LidWatcher {
     private let onChange: () -> Void
     private var port: IONotificationPortRef?
     private var notification: io_object_t = 0

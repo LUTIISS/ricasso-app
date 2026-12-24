@@ -2,7 +2,7 @@ import Foundation
 import RicassoCore
 
 /// How hot the Mac is, as macOS sees it.
-public final class HeatWatcher {
+@MainActor public final class HeatWatcher {
     private var observer: (any NSObjectProtocol)?
 
     public init(onChange: @escaping @MainActor (Heat) -> Void) {
