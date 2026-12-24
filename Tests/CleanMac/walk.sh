@@ -22,6 +22,8 @@ look 02-copies-on-the-panel
 hand click "More: Microphone"
 look 03-list
 key 53
+# The list fades out, and until it is gone it takes every click. No person is as quick as this script.
+sleep 1
 
 echo "=== The window"
 hand click window
