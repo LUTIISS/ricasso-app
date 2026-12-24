@@ -16,17 +16,7 @@ runs:
         unzip -q Ricasso.zip -d /Applications
         codesign --verify --strict --deep /Applications/Ricasso.app
 
-    - name: Something to listen with
-      shell: bash
-      env:
-        HOMEBREW_NO_AUTO_UPDATE: 1
-        HOMEBREW_NO_INSTALL_CLEANUP: 1
-      run: |
-        brew install --quiet switchaudio-osx sox
-        brew install --quiet --cask blackhole-2ch
-        sudo killall coreaudiod
-        sleep 4
-        SwitchAudioSource -a
+    - uses: ./.github/actions/loopback
 
     - name: Use it
       shell: bash

@@ -1,0 +1,16 @@
+name: Loopback
+description: A sound device that hands back whatever is played on it, and the tools to listen to it.
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        HOMEBREW_NO_AUTO_UPDATE: 1
+        HOMEBREW_NO_INSTALL_CLEANUP: 1
+      run: |
+        brew install --quiet switchaudio-osx sox
+        brew install --quiet --cask blackhole-2ch
+        sudo killall coreaudiod
+        sleep 4
+        SwitchAudioSource -a
