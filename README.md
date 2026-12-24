@@ -1,6 +1,6 @@
 # Ricasso
 
-**A folding knife for your Mac.** Sleep, volume, microphone, clipboard, load, battery and removing apps: one panel under an icon in the menu bar. Free.
+**A folding knife for your Mac.** Sleep, volume, microphone, clipboard, load, battery and removing apps: one panel under an icon in the menu bar. Free and open source.
 
 **[Download for Mac](https://github.com/LUTIISS/ricasso-app/releases/latest/download/Ricasso.zip)**, 3 MB. macOS 26 or newer, Apple silicon.
 
@@ -46,15 +46,33 @@ Every permission belongs to one feature. Without it the rest goes on working.
 
 ## Privacy
 
-No account, no statistics, no network. The clipboard history stays on your Mac, in a folder that is closed to its other users.
+No account and no statistics. From version 0.3.0 on Ricasso asks GitHub once a day whether there is a new version. It never goes online for anything else, and you can switch this off in Settings. The clipboard history stays on your Mac, in a folder that is closed to its other users.
 
 ## How to remove it
 
 If you have used it with the lid closed, first press Remove in Settings, Sleep. Then quit Ricasso and move it to the Trash. What it kept is in `~/Library/Application Support/Ricasso`.
 
+## Build it yourself
+
+You need Xcode 26 or newer.
+
+```sh
+git clone https://github.com/LUTIISS/ricasso-app.git
+cd ricasso-app
+swift test                        # everything, in a minute or two
+./Packaging/make-certificate.sh   # once per Mac: macOS ties permissions to the signature
+./Packaging/build.sh              # dist/Ricasso.app
+```
+
+A copy you have built yourself does not update itself: Ricasso accepts only archives that are signed like itself.
+
+What is inside and why it is made this way: [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md). Rules for changes: [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
-Free to use, at home and at work. The source code is closed, see [LICENSE.md](LICENSE.md).
+[MIT](LICENSE): use it, change it, make your own out of it. If you publish your own version, please give it another name and identifier, so that the two do not argue over the same settings.
+
+The typeface on the page is OpenGost Type B by Nikita Volchenkov, under the [SIL Open Font License](site/fonts/OFL.txt).
 
 Something does not work? [Tell me](https://github.com/LUTIISS/ricasso-app/issues).
 
@@ -64,7 +82,7 @@ Made by [Sergey Sadovskiy](https://ssadovskiy.com/en/).
 
 # По-русски
 
-**Складной нож для Mac.** Сон, громкость, микрофон, буфер, нагрузка, батарея и удаление программ. Одна панель под значком в строке меню. Бесплатно.
+**Складной нож для Mac.** Сон, громкость, микрофон, буфер, нагрузка, батарея и удаление программ. Одна панель под значком в строке меню. Бесплатно и с открытым кодом.
 
 **[Скачать для Mac](https://github.com/LUTIISS/ricasso-app/releases/latest/download/Ricasso.zip)**, 3 МБ. macOS 26 и новее, чипы Apple.
 
@@ -108,15 +126,33 @@ Made by [Sergey Sadovskiy](https://ssadovskiy.com/en/).
 
 ## Что с данными
 
-Ни регистрации, ни статистики, ни сети. История буфера лежит только на твоём Mac, в папке, закрытой от других его пользователей.
+Ни регистрации, ни статистики. Начиная с версии 0.3.0 Ricasso раз в день спрашивает у GitHub, нет ли новой версии. Больше ни за чем он в сеть не выходит, а это можно выключить в настройках. История буфера лежит только на твоём Mac, в папке, закрытой от других его пользователей.
 
 ## Как удалить
 
 Если работа с закрытой крышкой была включена, сначала нажми «Убрать» в настройках, раздел «Сон». Потом выйди из Ricasso и перенеси его в Корзину. То, что он хранил, лежит в `~/Library/Application Support/Ricasso`.
 
-## Условия
+## Собрать самому
 
-Бесплатно, дома и на работе. Исходный код закрыт, подробности в [LICENSE.md](LICENSE.md).
+Нужен Xcode 26 или новее.
+
+```sh
+git clone https://github.com/LUTIISS/ricasso-app.git
+cd ricasso-app
+swift test                        # все тесты, минута или две
+./Packaging/make-certificate.sh   # один раз на Mac: macOS привязывает разрешения к подписи
+./Packaging/build.sh              # dist/Ricasso.app
+```
+
+Копия, которую ты собрал сам, не обновляется: Ricasso принимает только архивы с такой же подписью, как у него.
+
+Что внутри и почему сделано так: [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md). Правила для изменений: [CONTRIBUTING.md](CONTRIBUTING.md). Оба на английском.
+
+## Лицензия
+
+[MIT](LICENSE): пользуйся, меняй, делай на его основе что-то другое. Если выпустишь свою версию, дай ей, пожалуйста, другое имя и идентификатор, чтобы программы не спорили за одни и те же настройки.
+
+Шрифт на сайте: OpenGost Type B, автор Никита Волченков, лицензия [SIL Open Font License](site/fonts/OFL.txt).
 
 Что-то не работает? [Напиши](https://github.com/LUTIISS/ricasso-app/issues).
 

@@ -1,0 +1,230 @@
+/* One sheet of a drawing, printed the old way: light lines on blue. */
+@font-face {
+  font-family: "OpenGost Type B";
+  src: url("fonts/OpenGostTypeB-Regular.ttf") format("truetype");
+  font-display: block;
+}
+
+:root {
+  --sheet: #101a30;
+  --part: #17233d;
+  --line: #d3dcec;
+  --quiet: #9ba8c3;
+  --blunt: #8bade6;
+  --hair: rgb(165 188 230 / 0.3);
+  --edge: 14px;
+  --binding: 30px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  color: var(--line);
+  background-color: var(--sheet);
+  /* Graph paper, five millimetres to a square. */
+  background-image:
+    linear-gradient(rgb(165 188 230 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(165 188 230 / 0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-attachment: fixed;
+  /* Drafting letters all the way, and the machine's own typeface for what is typed into a machine. */
+  font: clamp(19px, 1.45vw, 27px)/1.36 "OpenGost Type B", ui-monospace, monospace;
+  letter-spacing: 0.01em;
+}
+
+.frame {
+  position: fixed;
+  inset: var(--edge) var(--edge) var(--edge) var(--binding);
+  border: 2px solid var(--line);
+  /* Words that scroll past the frame leave the sheet. */
+  box-shadow: 0 0 0 60px var(--sheet);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* The drawing covers the whole sheet, the camera keeps to the part that is free of words. */
+
+.stage { position: fixed; inset: var(--edge) var(--edge) var(--edge) var(--binding); overflow: hidden; }
+
+/* What comes too close to the words fades out. On the wide sheets nothing does. */
+.veil { position: fixed; inset: 0 auto 0 0; width: 46vw; background: linear-gradient(90deg, var(--sheet) 82%, transparent); transition: opacity 0.5s; pointer-events: none; }
+.wide .veil { opacity: 0; }
+
+#knife { display: block; width: 100%; height: 100%; }
+#knife path, #knife rect, #knife circle, #knife line { vector-effect: non-scaling-stroke; }
+#knife text { font-family: "OpenGost Type B", monospace; fill: var(--line); }
+
+.solid { fill: var(--sheet); stroke: var(--line); stroke-width: 2; stroke-linejoin: round; }
+.body { fill: var(--part); stroke: var(--line); stroke-width: 2.4; }
+/* On the first sheet the tools are links. */
+.index .tool { cursor: pointer; }
+.index .tool:hover .solid { stroke: var(--blunt); }
+.hint { pointer-events: none; }
+
+.thin { fill: none; stroke: var(--line); stroke-width: 1; opacity: 0.6; }
+.axis { fill: none; stroke: var(--blunt); stroke-width: 1; opacity: 0.7; }
+.blunt { fill: url(#hatch); stroke: var(--blunt); stroke-width: 1.4; }
+.hatching { stroke: var(--blunt); stroke-width: 1.3; }
+.held .solid { fill: none; }
+.held .blunt { opacity: 0.55; }
+.display { fill: var(--part); stroke: var(--line); stroke-width: 1.2; }
+.icon { fill: var(--line); }
+.chosen { fill: var(--line); opacity: 0.16; }
+#knife .bar { font-size: 17px; }
+#knife .mark { font-family: ui-monospace, "SF Mono", Menlo, monospace; fill: var(--quiet); }
+
+.stage img { position: absolute; top: 18%; right: 4vw; width: min(52vw, 716px); height: auto; }
+
+/* The screens of the app */
+
+.picture { opacity: 0; visibility: hidden; transition: opacity 0.45s, visibility 0s 0.45s; }
+.picture.on { opacity: 1; visibility: visible; transition: opacity 0.45s; }
+/* First one sees how it was. */
+.picture.later.on { transition-delay: 0.7s; }
+.shade { fill: var(--sheet); opacity: 0; transition: opacity 0.35s; }
+.shade.on { opacity: 0.55; }
+
+/* The numbers from the lists */
+
+.call { opacity: 0; transition: opacity 0.35s; }
+.call.on { opacity: 1; }
+.call path { fill: none; stroke: var(--line); stroke-width: 1; }
+.call .dot { fill: var(--line); }
+.call .number { fill: var(--sheet); stroke: var(--line); stroke-width: 1.4; }
+.call text { font-size: 21px; }
+.call.grip path { stroke: var(--blunt); }
+.call.grip .dot { fill: var(--blunt); }
+#knife .call.grip text { fill: var(--blunt); }
+
+/* The words */
+
+main { position: relative; pointer-events: none; width: 40vw; padding: 0 2.5vw 0 calc(var(--binding) + 3vw); }
+
+section {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  max-width: 27em;
+}
+section:last-child { min-height: 108vh; }
+/* The knife begins right next to these words. */
+#nozh p { max-width: min(18em, 27vw); }
+
+section > * { pointer-events: auto; }
+
+h1, h2 { font-weight: 400; line-height: 1; letter-spacing: 0; }
+h1 { font-size: clamp(72px, 9.4vw, 168px); margin-left: -0.05em; }
+h2 { font-size: clamp(46px, 5vw, 84px); }
+
+.lead { font-size: 1.26em; line-height: 1.24; text-wrap: balance; }
+.note { color: var(--quiet); }
+
+/* The same numbers as on the drawing. */
+ol { list-style: none; padding: 0; display: grid; gap: 12px; counter-reset: place; }
+li { counter-increment: place; display: grid; grid-template-columns: 30px 1fr; gap: 14px; align-items: start; }
+li::before { content: counter(place); display: grid; place-items: center; width: 30px; height: 30px; border: 1.4px solid var(--line); border-radius: 50%; font-size: 21px; line-height: 1; }
+
+code, kbd { font: 0.74em/1.5 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 0; }
+code { overflow-wrap: anywhere; }
+kbd { white-space: nowrap; }
+
+a { color: inherit; text-decoration-color: var(--blunt); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+a:hover { color: var(--blunt); }
+:focus-visible { outline: 2px solid var(--blunt); outline-offset: 3px; }
+
+/* What one came for */
+
+.take { display: grid; justify-items: start; gap: 12px; margin-top: 8px; }
+.take .note { text-wrap: balance; }
+.button {
+  padding: 13px 26px 12px;
+  border-radius: 12px;
+  background: var(--line);
+  color: var(--sheet);
+  font-size: 1.16em;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s, transform 0.15s;
+}
+.button:hover { background: #fff; color: var(--sheet); }
+.button:active { transform: scale(0.98); }
+
+.language { position: absolute; top: calc(var(--edge) + 26px); left: calc(var(--binding) + 3vw); z-index: 2; }
+
+/* On every sheet but the first and the last, which have a button of their own. It sits where a drawing has its title. */
+.corner {
+  position: fixed;
+  right: var(--edge);
+  bottom: var(--edge);
+  z-index: 4;
+  padding: 15px 28px 14px;
+  background: var(--sheet);
+  border: 2px solid var(--line);
+  line-height: 1;
+  text-decoration: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s, visibility 0s 0.35s, background-color 0.15s, color 0.15s;
+}
+.corner.on { opacity: 1; visibility: visible; transition: opacity 0.35s, background-color 0.15s, color 0.15s; }
+.corner:hover { background: var(--line); color: var(--sheet); }
+
+/* A narrow sheet: the drawing on top, the words slide out from under it. */
+
+@media (max-width: 1000px) and (max-aspect-ratio: 3/2), (max-aspect-ratio: 11/10) {
+  :root { --edge: 8px; --binding: 8px; --high: 46svh; }
+  body { font-size: 20px; }
+  .stage { top: 0; left: var(--edge); width: auto; bottom: auto; height: calc(var(--high) + var(--edge)); padding-top: var(--edge); background: var(--sheet); border-bottom: 1px solid var(--hair); z-index: 2; }
+  .veil { display: none; }
+  main { width: auto; padding: calc(var(--high) + var(--edge)) 26px 0; }
+  section { min-height: calc(100svh - var(--high)); justify-content: flex-start; padding: 26px 0 60px; max-width: 620px; margin: 0 auto; gap: 14px; scroll-margin-top: calc(var(--high) + var(--edge)); }
+  section:last-child { min-height: 0; padding-bottom: 80px; }
+  #nozh p { max-width: 18em; }
+  h1 { font-size: clamp(64px, 20vw, 120px); }
+  h2 { font-size: clamp(42px, 11vw, 64px); }
+  .language { top: calc(var(--edge) + 14px); left: calc(var(--edge) + 18px); }
+  .corner { display: none; }
+  .stage img { top: 14%; right: 5%; width: 90%; }
+}
+
+/* A tablet: the knife comes closer to the name. */
+
+@media (min-aspect-ratio: 11/10) and (max-aspect-ratio: 3/2) {
+  h1 { font-size: 7.9vw; }
+}
+
+/* A low sheet: a small window, and a phone on its side. */
+
+@media (min-aspect-ratio: 3/2) and (max-height: 700px) {
+  section { gap: 12px; }
+}
+
+@media (min-aspect-ratio: 3/2) and (max-height: 500px) {
+  :root { --edge: 8px; --binding: 8px; }
+  body { font-size: 14.5px; }
+  main { padding-left: calc(var(--binding) + 4vw); }
+  section { gap: 8px; padding: 24px 0; }
+  h1 { font-size: 56px; }
+  h2 { font-size: 29px; }
+  li { grid-template-columns: 21px 1fr; gap: 9px; }
+  li::before { width: 21px; height: 21px; font-size: 14px; }
+  .button { padding: 9px 18px 8px; border-radius: 9px; }
+  .language { top: calc(var(--edge) + 12px); left: calc(var(--binding) + 4vw); }
+  .corner { display: none; }
+}
+
+@media (min-aspect-ratio: 3/2) and (max-height: 380px) {
+  body { font-size: 13.5px; }
+  h1 { font-size: 48px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .call, .picture, .picture.on, .shade, .veil, .corner, .corner.on, .button { transition: none; }
+}

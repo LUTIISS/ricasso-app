@@ -1,0 +1,39 @@
+name: Clean Mac
+description: >
+  Installs Ricasso.zip on a Mac where the app has never been, and uses it the way people do: with real clicks, real sound and a
+  level meter. Expects Ricasso.zip and Ricasso-old.zip in the working directory. Leaves a picture of every step.
+
+runs:
+  using: composite
+  steps:
+    - name: Install it like anybody else
+      id: mac
+      shell: bash
+      run: |
+        set -euo pipefail
+        sw_vers
+        echo "version=$(sw_vers -productVersion)" >> "$GITHUB_OUTPUT"
+        unzip -q Ricasso.zip -d /Applications
+        codesign --verify --strict --deep /Applications/Ricasso.app
+
+    - name: Something to listen with
+      shell: bash
+      env:
+        HOMEBREW_NO_AUTO_UPDATE: 1
+        HOMEBREW_NO_INSTALL_CLEANUP: 1
+      run: |
+        brew install --quiet switchaudio-osx sox
+        brew install --quiet --cask blackhole-2ch
+        sudo killall coreaudiod
+        sleep 4
+        SwitchAudioSource -a
+
+    - name: Use it
+      shell: bash
+      run: ./Tests/CleanMac/walk.sh screens
+
+    - uses: actions/upload-artifact@v7
+      if: always()
+      with:
+        name: screens-macos-${{ steps.mac.outputs.version }}
+        path: screens

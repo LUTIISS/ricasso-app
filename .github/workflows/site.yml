@@ -1,0 +1,36 @@
+name: Site
+
+# Publishes the landing page, the folder `site`. In a fork nothing happens until the variable SITE_DOMAIN is set.
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "Packaging/site.sh", ".github/workflows/site.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: site
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  publish:
+    if: vars.SITE_DOMAIN != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Put the address into the page
+        env:
+          SITE_DOMAIN: ${{ vars.SITE_DOMAIN }}
+        run: ./Packaging/site.sh "$SITE_DOMAIN" out
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: out
+      - id: pages
+        uses: actions/deploy-pages@v5

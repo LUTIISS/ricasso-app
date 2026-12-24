@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ricasso, a folding knife for your Mac</title>
+<meta name="description" content="Stay awake with the lid closed, a volume for every app, microphone, clipboard history, load, battery and removing apps. One panel under an icon in the menu bar. Free.">
+<meta name="theme-color" content="#101a30">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ricasso, a folding knife for your Mac">
+<meta property="og:description" content="Stay awake with the lid closed, a volume for every app, microphone, clipboard history, load, battery and removing apps. One panel under an icon in the menu bar. Free.">
+<meta property="og:image" content="SITE_URL/og/en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="ru" href="SITE_URL/ru/">
+<link rel="alternate" hreflang="en" href="SITE_URL/en/">
+<link rel="icon" href="icon.png">
+<!-- The bare address only finds out which of the two pages to show. -->
+<script>
+  const first = navigator.languages.find((one) => /^(ru|en)\b/.test(one)) ?? 'en'
+  // The next page sees only this one behind it, so where the visitor really came from goes along. count.js takes it off again.
+  const from = document.referrer && new URL(document.referrer).hostname
+  location.replace((first.startsWith('ru') ? 'ru/' : 'en/') + location.search + (from ? `#from=${from}` : ''))
+</script>
+<style>body { background: #101a30; color: #d3dcec; font: 20px/1.5 ui-monospace, monospace; padding: 40px } a { color: inherit }</style>
+</head>
+<body>
+<p>Ricasso: <a href="en/">English</a>, <a href="ru/">Русский</a></p>
+</body>
+</html>

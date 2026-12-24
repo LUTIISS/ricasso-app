@@ -1,0 +1,53 @@
+name: CI
+
+# The tests, and after them the app itself on a clean Mac. Both on the oldest macOS that Ricasso runs on, and on the newest there is
+# here.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "images/**", "site/**"]
+  pull_request:
+    paths-ignore: ["**.md", "images/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests on ${{ matrix.machine }}
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [macos-26, xcode-27]
+    steps:
+      - uses: actions/checkout@v7
+      # The older Swift runs all tests in one process. The language is one for the whole process, and so is the keyboard.
+      - run: swift test --skip "RicassoEnglishTests|FocusTests"
+      - if: success() || failure()
+        run: swift test --filter RicassoEnglishTests
+      - if: success() || failure()
+        run: swift test --filter FocusTests
+
+  app:
+    name: The app on ${{ matrix.machine }}
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [macos-26, xcode-27]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build it, with a certificate made on the spot
+        run: |
+          ./Packaging/make-certificate.sh
+          ./Packaging/build.sh
+          cp dist/Ricasso.zip dist/Ricasso-old.zip .
+      - uses: ./.github/actions/clean-mac

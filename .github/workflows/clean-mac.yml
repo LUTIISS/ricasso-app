@@ -1,0 +1,37 @@
+name: Clean Mac
+
+# Tries the archive that is about to go out, with the signature people will get. It waits in a draft release until then.
+# Packaging/release.sh starts this.
+on:
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: The tag of the draft release
+        required: true
+      machines:
+        description: Where to try it
+        default: '["macos-26", "xcode-27"]'
+
+# Only those who may write see a draft.
+permissions:
+  contents: write
+
+jobs:
+  app:
+    name: ${{ inputs.draft }} on ${{ matrix.machine }}
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: ${{ fromJSON(inputs.machines) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Fetch it from the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT: ${{ inputs.draft }}
+        run: gh release download "$DRAFT" --pattern 'Ricasso*.zip'
+      - uses: ./.github/actions/clean-mac
