@@ -316,13 +316,13 @@ import Testing
     }
 }
 
-/// A virtual Mac with macOS 27 cannot load the model for text, neither on the neural engine nor on the processor.
-private nonisolated let readsText: Bool = {
-    var (isVirtual, size) = (Int32(0), MemoryLayout<Int32>.size)
-    sysctlbyname("kern.hv_vmm_present", &isVirtual, &size, nil, 0)
-    if #available(macOS 27, *) { return isVirtual == 0 }
-    return true
-}()
+/// macOS loads the model for text when it has the memory for it, and on a virtual Mac with macOS 27 it never does. That says nothing
+/// about Ricasso, everything else would.
+private func whereTheModelLoads(_ body: () async throws -> Void) async throws {
+    try await withKnownIssue("macOS does not load the model for text", isIntermittent: true) { try await body() } matching: { issue in
+        issue.error.map { "\($0)".contains("e5rt") } ?? false
+    }
+}
 
 /// One after another, as in the app. Several at once on a Mac that is short of memory, and macOS refuses to load the model.
 @Suite(.serialized) struct ScreenToolsTests {
@@ -342,18 +342,26 @@ private nonisolated let readsText: Bool = {
         return try #require(bitmap.cgImage)
     }
 
-    @Test(.enabled(if: readsText)) func `text on the screen is read in Russian and in English`() async throws {
-        let text = try await ScreenText.recognize(picture(of: "Крышку можно закрыть\nBuild finished"))
-        #expect(text.contains("Крышку можно закрыть"))
-        #expect(text.contains("Build finished"))
+    @Test func `text on the screen is read in Russian and in English`() async throws {
+        try await whereTheModelLoads {
+            let text = try await ScreenText.recognize(picture(of: "Крышку можно закрыть\nBuild finished"))
+            #expect(text.contains("Крышку можно закрыть"))
+            #expect(text.contains("Build finished"))
+        }
     }
 
-    @Test(.enabled(if: readsText)) func `text is read without the neural engine too, for the moments when it refuses`() async throws {
-        #expect(try await ScreenText.recognize(picture(of: "Крышку можно закрыть"), onProcessor: true).contains("Крышку можно закрыть"))
+    @Test func `text is read without the neural engine too, for the moments when it refuses`() async throws {
+        try await whereTheModelLoads {
+            let text = try await ScreenText.recognize(picture(of: "Крышку можно закрыть"), onProcessor: true)
+            #expect(text.contains("Крышку можно закрыть"))
+        }
     }
 
-    @Test(.enabled(if: readsText)) func `an empty part of the screen gives nothing`() async throws {
-        #expect(try await ScreenText.recognize(picture(of: "")).isEmpty)
+    @Test func `an empty part of the screen gives nothing`() async throws {
+        try await whereTheModelLoads {
+            let text = try await ScreenText.recognize(picture(of: ""))
+            #expect(text.isEmpty)
+        }
     }
 
     @Test func `a picked color is written as in Figma`() {
