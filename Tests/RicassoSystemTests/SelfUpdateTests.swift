@@ -102,7 +102,8 @@ private final class FolderWeb: Web {
     private func installed(_ version: String = "0.3.0") throws -> (app: URL, update: SelfUpdate) {
         let home = place.appending(path: "Applications", directoryHint: .isDirectory)
         let app = try Workshop.app(version, in: home, by: Workshop.ours)
-        return (app, SelfUpdate(current: try #require(Version(version)), app: app, shelf: shelf, rule: Signature.rule(ofAppAt: app), web: web))
+        // With all the time in the world: the machines on GitHub stand still for a minute now and then.
+        return (app, SelfUpdate(current: try #require(Version(version)), app: app, shelf: shelf, rule: Signature.rule(ofAppAt: app), web: web, patience: 900))
     }
 
     private func offer(_ app: URL, _ change: (URL) throws -> Void = { _ in }) throws {
@@ -190,6 +191,19 @@ private final class FolderWeb: Web {
         #expect(await isRefused(update, next) == "strange")
         web.archive = nil
         #expect(await isRefused(update, next) == "notFetched")
+    }
+
+    /// Refused is refused until the app is opened anew. A Mac that is out of breath must not lead to that.
+    @Test(arguments: [["/bin/sh", "-c", "exec sleep 60"], ["/usr/bin/there-is-no-such-tool"]])
+    func `an archive is not blamed when the Mac does not get round to unpacking it`(unpacker: [String]) async throws {
+        let (app, update) = try installed()
+        try offer(try fresh())
+        let hurried = SelfUpdate(current: update.current, app: app, shelf: shelf, rule: Signature.rule(ofAppAt: app), web: web, unpacker: unpacker, patience: 0.2)
+        await #expect(throws: SelfUpdate.Trouble.notFetched) { try await hurried.fetch(next) }
+        #expect(hurried.waiting == nil)
+        // The next attempt finds the same archive, and it is fine.
+        try await update.fetch(next)
+        #expect(update.waiting == next)
     }
 
     /// It is unpacked before anybody knows who has made it.

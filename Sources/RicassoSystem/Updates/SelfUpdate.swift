@@ -39,6 +39,9 @@ public final class SelfUpdate: UpdateSystem {
     private let shelf: URL
     private let rule: SecRequirement?
     private let web: any Web
+    private let unpacker: [String]
+    /// How long the unpacker may take, in seconds. An archive of three megabytes needs a fraction of one.
+    private let patience: TimeInterval
 
     public static let releases = URL(string: "https://github.com/LUTIISS/ricasso-app/releases")!
 
@@ -51,12 +54,16 @@ public final class SelfUpdate: UpdateSystem {
         )
     }
 
-    init(current: Version, app: URL, shelf: URL, rule: SecRequirement?, web: any Web) {
+    init(
+        current: Version, app: URL, shelf: URL, rule: SecRequirement?, web: any Web, unpacker: [String] = ["/usr/bin/ditto", "-x", "-k"], patience: TimeInterval = 60
+    ) {
         self.current = current
         self.app = app
         self.shelf = shelf
         self.rule = rule
         self.web = web
+        self.unpacker = unpacker
+        self.patience = patience
         // What lies there from before the last update, or from one that was cut short, is of no use any more.
         if waiting == nil { try? FileManager.default.removeItem(at: shelf) }
     }
@@ -101,7 +108,10 @@ public final class SelfUpdate: UpdateSystem {
         let archive = desk.appending(path: "Ricasso.zip")
         do { try await web.download(Self.releases.appending(path: "download/v\(version)/Ricasso.zip"), to: archive) } catch { throw Trouble.notFetched }
         let content = desk.appending(path: "content", directoryHint: .isDirectory)
-        guard await Shell.run("/usr/bin/ditto", ["-x", "-k", archive.path, content.path], limit: 60).status == 0 else { throw Unfit.strange }
+        let unpacked = await Shell.run(unpacker[0], unpacker.dropFirst() + [archive.path, content.path], limit: patience)
+        // Not a word from the unpacker: the Mac is standing still. That says nothing about the archive, and later it may work.
+        guard unpacked.status >= 0 else { throw Trouble.notFetched }
+        guard unpacked.status == 0 else { throw Unfit.strange }
         let fresh = content.appending(path: "Ricasso.app", directoryHint: .isDirectory)
         guard (try? files.contentsOfDirectory(atPath: content.path)) == ["Ricasso.app"] else { throw Unfit.strange }
         try examine(fresh, expecting: version)
