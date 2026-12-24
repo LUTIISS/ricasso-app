@@ -369,6 +369,21 @@ private func whereTheModelLoads(_ body: () async throws -> Void) async throws {
     }
 }
 
+/// The crosshair belongs to macOS and wants a hand. Here the shell plays both, and gets the file to write to.
+@Suite struct CrosshairTests {
+    private func capture(_ script: String) async -> CGImage? { await ScreenText.capture(with: ["/bin/sh", "-c", script]) }
+
+    /// Every other command is given up after ten seconds. Whoever looks for the right place first may need longer.
+    @Test func `nobody is hurried while framing a part of the screen`() async {
+        let image = await capture("sleep 12; cp '\(SiteTests.folder.appending(path: "icon.png").path)' \"$0\"")
+        #expect(image != nil)
+    }
+
+    @Test func `Escape brings nothing`() async {
+        #expect(await capture("exit 0") == nil)
+    }
+}
+
 @Suite struct KeyboardTests {
     @Test func `pasting lets go of every key it has pressed, and of Command last`() throws {
         let strokes = Typist.strokes(with: 9)

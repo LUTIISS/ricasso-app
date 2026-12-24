@@ -8,12 +8,17 @@ public enum ScreenText {
     public static var isAllowed: Bool { CGPreflightScreenCaptureAccess() }
     public static func ask() { CGRequestScreenCaptureAccess() }
 
+    /// The same crosshair as Command-Shift-4, without the sound of a shutter.
+    static let crosshair = ["/usr/sbin/screencapture", "-i", "-x", "-t", "png"]
+
     /// Lets the user frame a part of the screen. `nil` when it was cancelled with Escape.
-    public static func capture() async -> CGImage? {
+    public static func capture() async -> CGImage? { await capture(with: crosshair) }
+
+    static func capture(with tool: [String]) async -> CGImage? {
         let file = FileManager.default.temporaryDirectory.appending(path: "ricasso-\(UUID().uuidString).png")
         defer { try? FileManager.default.removeItem(at: file) }
-        // The same crosshair as Command-Shift-4, without the sound of a shutter.
-        _ = await Shell.run("/usr/sbin/screencapture", ["-i", "-x", "-t", "png", file.path])
+        // Finding the right place takes as long as it takes.
+        _ = await Shell.run(tool[0], tool.dropFirst() + [file.path], limit: nil)
         guard let source = CGImageSourceCreateWithURL(file as CFURL, nil) else { return nil }
         return CGImageSourceCreateImageAtIndex(source, 0, nil)
     }
