@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ricasso, a folding knife for your Mac</title>
+<meta name="description" content="Stay awake with the lid closed, a volume for every app, microphone, clipboard history, load, battery and removing apps. One panel under an icon in the menu bar. Free.">
+<meta name="theme-color" content="#101a30">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ricasso, a folding knife for your Mac">
+<meta property="og:description" content="Stay awake with the lid closed, a volume for every app, microphone, clipboard history, load, battery and removing apps. One panel under an icon in the menu bar. Free.">
+<meta property="og:url" content="https://ricasso.dev/en/">
+<meta property="og:image" content="https://ricasso.dev/og/en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://ricasso.dev/en/">
+<link rel="alternate" hreflang="ru" href="https://ricasso.dev/ru/">
+<link rel="alternate" hreflang="en" href="https://ricasso.dev/en/">
+<link rel="alternate" hreflang="x-default" href="https://ricasso.dev/">
+<link rel="icon" href="../icon.png">
+<link rel="apple-touch-icon" href="../icon.png">
+<link rel="preload" href="../fonts/OpenGostTypeB-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../style.css">
+<script type="module" src="../page.js"></script>
+<script type="module" src="../count.js"></script>
+</head>
+<body>
+<div class="stage" aria-hidden="true">
+  <svg id="knife"></svg>
+  <noscript><img src="../shots/en/panel.avif" width="716" height="424" alt=""></noscript>
+</div>
+<div class="veil" aria-hidden="true"></div>
+<div class="frame" aria-hidden="true"></div>
+<a class="language" href="../ru/" hreflang="ru" lang="ru">Русский</a>
+<a class="corner" href="https://github.com/LUTIISS/ricasso-app/releases/latest/download/Ricasso.zip" tabindex="-1" aria-hidden="true">Download</a>
+
+<main>
+  <section id="nozh">
+    <h1>Ricasso</h1>
+    <p class="lead">A&nbsp;folding knife for your&nbsp;Mac.</p>
+    <p>Sleep, volume, microphone, clipboard, load, battery and removing apps. One panel under an&nbsp;icon in the menu bar.</p>
+    <p class="take">
+      <a class="button" href="https://github.com/LUTIISS/ricasso-app/releases/latest/download/Ricasso.zip">Download for Mac</a>
+      <span class="note">Free. macOS&nbsp;26 or&nbsp;newer, Apple silicon, 3&nbsp;MB</span>
+    </p>
+  </section>
+
+  <section id="son">
+    <h2>Close the lid</h2>
+    <p class="lead">Builds, downloads and music go on, even with the laptop shut.</p>
+    <ol role="list">
+      <li>One key, and the Mac stays awake.</li>
+      <li>For an&nbsp;hour, until the morning, or&nbsp;while an&nbsp;app is open.</li>
+    </ol>
+    <p class="note">Sleep comes back by itself when the battery runs low, the Mac gets too hot, or Ricasso crashes.</p>
+    <p class="note">Instead of <code>sudo pmset -a disablesleep 1</code></p>
+  </section>
+
+  <section id="zvuk">
+    <h2>A&nbsp;volume for every app</h2>
+    <p class="lead">Music down, the call at full voice, the chat silent. macOS cannot do this by itself.</p>
+    <ol role="list">
+      <li>Drag the column or turn the wheel.</li>
+      <li>Click the icon, and the app falls silent.</li>
+      <li>Display, speakers or headphones are chosen right here.</li>
+    </ol>
+  </section>
+
+  <section id="mikrofon">
+    <h2>Mute the microphone everywhere</h2>
+    <p class="lead"><kbd>⌃⌘M</kbd> in any app, and neither Zoom nor Chrome hears you any&nbsp;more.</p>
+    <ol role="list">
+      <li>A&nbsp;red key: nobody hears you. Otherwise it says who is listening.</li>
+      <li>The message shows above every window.</li>
+    </ol>
+    <p class="note">You connect headphones, and your main microphone stays the main one.</p>
+  </section>
+
+  <section id="bufer">
+    <h2>What you copy is not lost</h2>
+    <p class="lead"><kbd>⌃⌘V</kbd> opens the clipboard history: text, pictures, colors, files, objects from Figma.</p>
+    <ol role="list">
+      <li>Start typing, and you will find it.</li>
+      <li>Enter pastes it right where you work.</li>
+    </ol>
+    <p class="note">Passwords from password managers never get in. Next to the history live a&nbsp;color picker, text from the screen and a&nbsp;fix for the wrong keyboard layout.</p>
+  </section>
+
+  <section id="razogrev">
+    <h2>Wakes frozen apps</h2>
+    <p class="lead">When memory runs out, macOS quietly stops apps. The window is there, but there is no life in&nbsp;it.</p>
+    <ol role="list">
+      <li>Ricasso notices and says who is frozen.</li>
+      <li>One press, and the app comes back. Unsaved work is still there.</li>
+    </ol>
+    <p class="note">Instead of <code>kill -CONT 7259</code></p>
+  </section>
+
+  <section id="programmy">
+    <h2>Removes apps and their leftovers</h2>
+    <p class="lead">An app is easy to throw away. Its folders, caches and settings stay on the disk.</p>
+    <ol role="list">
+      <li>Everything it has left on the disk, with sizes.</li>
+      <li>Doubtful things are shown but not ticked.</li>
+      <li>Only to the Trash. One button puts it all back.</li>
+    </ol>
+    <p class="note">Instead of <code>rm -rf ~/Library/…</code></p>
+  </section>
+
+  <section id="nagruzka">
+    <h2>See who ate it all</h2>
+    <p class="lead">Processor, graphics, memory, network and disk over the last five minutes.</p>
+    <ol role="list">
+      <li>Apps together with all their helpers, by memory or by processor.</li>
+      <li>Next to them, the ones that need waking.</li>
+    </ol>
+  </section>
+
+  <section id="batareya">
+    <h2>A&nbsp;battery without guessing</h2>
+    <p class="lead">How much is left of a&nbsp;new one, how many cycles it has seen, how fast it ages.</p>
+    <ol role="list">
+      <li>Measured capacity, and next to it what macOS says.</li>
+      <li>A&nbsp;diary: one line a&nbsp;day.</li>
+    </ol>
+    <p class="note">Instead of <code>ioreg -rn AppleSmartBattery</code></p>
+  </section>
+
+  <section id="imya">
+    <h2>Why Ricasso</h2>
+    <p class="lead">A&nbsp;ricasso is the unsharpened part of a&nbsp;blade next to the handle. It is left blunt on purpose: this is where the finger goes.</p>
+    <p>The commands of macOS are sharp, and there was nowhere to hold them. Now there is.</p>
+  </section>
+
+  <section id="menu">
+    <h2>Fold it and forget&nbsp;it</h2>
+    <p class="lead">Folded, it is an&nbsp;icon in the menu bar.</p>
+    <p>The panel opens under it, in the middle of the screen, or&nbsp;as a&nbsp;window of its own.</p>
+    <p class="note">It waits and eats next to nothing: 0.15% of one core.</p>
+  </section>
+
+  <section id="zabrat">
+    <h2>Take&nbsp;it</h2>
+    <p class="lead">No account and no subscription. Ricasso collects nothing and sends nothing anywhere.</p>
+    <p class="take">
+      <a class="button" href="https://github.com/LUTIISS/ricasso-app/releases/latest/download/Ricasso.zip">Download for Mac</a>
+      <span class="note">Free. macOS&nbsp;26 or&nbsp;newer, Apple silicon, 3&nbsp;MB</span>
+    </p>
+    <p class="note">At the first start macOS will stop the app, because it has no paid certificate from Apple. You go through this once:</p>
+    <ol role="list" class="steps">
+      <li>Move Ricasso to Applications, open it and press Done.</li>
+      <li>Go to System Settings, Privacy&nbsp;&amp;&nbsp;Security.</li>
+      <li>Press Open Anyway at the bottom.</li>
+    </ol>
+    <p class="note">Made by <a href="https://ssadovskiy.com/en/">Sergey Sadovskiy</a>. <a href="https://github.com/LUTIISS/ricasso-app">All versions on&nbsp;GitHub</a>. This site counts views and&nbsp;clicks, without cookies or&nbsp;personal data.</p>
+  </section>
+</main>
+</body>
+</html>
