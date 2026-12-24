@@ -23,7 +23,6 @@ hand click "More: Microphone"
 look 03-list
 key 53
 
-echo "so far it takes $(load 6) %"
 echo "=== The window"
 hand click window
 look 04-window 3
@@ -37,7 +36,6 @@ sleep 1
 /tmp/hand com.sergeyaik.ricasso has settings > /dev/null && wrong "The window does not close"
 [[ "$(in_front)" != Ricasso ]] && fine "after the window the app before it is in front: $(in_front)" || wrong "Ricasso stays in front without a window"
 
-echo "so far it takes $(load 6) %"
 echo "=== The history"
 keys v "control down, command down"
 look 06-history 2
@@ -48,7 +46,6 @@ keys m "control down, command down"
 look 08-microphone-muted 1
 keys m "control down, command down"
 
-echo "so far it takes $(load 6) %"
 echo "=== Pasting"
 # What a person does in System Settings. These machines let a script write it down.
 sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" "INSERT OR REPLACE INTO access (service, client, client_type, auth_value, auth_reason, auth_version, indirect_object_identifier, flags, last_modified) VALUES ('kTCCServiceAccessibility', 'com.sergeyaik.ricasso', 0, 2, 4, 1, 'UNUSED', 0, $(date +%s));"
@@ -70,7 +67,6 @@ look 09-pasted 0
 if /tmp/hand com.sergeyaik.ricasso letgo; then fine "no key is left pressed after pasting"; else wrong "Command is still pressed after pasting"; fi
 pkill TextEdit
 
-echo "so far it takes $(load 6) %"
 echo "=== The sound"
 if system_profiler SPAudioDataType | grep -q "BlackHole 2ch"; then
     SwitchAudioSource -t output -s "BlackHole 2ch" > /dev/null
@@ -132,7 +128,6 @@ if system_profiler SPAudioDataType | grep -q "BlackHole 2ch"; then
     hand set Tone 1
     sleep 1
 
-    echo "so far it takes $(load 6) %"
     echo "=== A frozen app"
     kill -STOP "$(pgrep -x Tone)"
     key 53
@@ -144,7 +139,6 @@ if system_profiler SPAudioDataType | grep -q "BlackHole 2ch"; then
     look 21-woken
     [[ "$(ps -o state= -p "$(pgrep -x Tone)")" != T* ]] && fine "the frozen app is awake" || wrong "The frozen app sleeps on"
 
-    echo "so far it takes $(load 6) %"
     echo "=== Removing an app"
     defaults write com.example.tone something 1
     mkdir -p ~/Library/Caches/com.example.tone ~/Library/"Application Support"/com.example.tone
@@ -172,7 +166,6 @@ else
     wrong "There is no BlackHole to listen with"
 fi
 
-echo "so far it takes $(load 6) %"
 echo "=== Opening at login"
 app=/Applications/Ricasso.app
 at_login() { sudo sfltool dumpbtm 2> /dev/null | grep -A 8 "Name: Ricasso" | grep -q "Disposition: \[enabled"; }
@@ -266,7 +259,6 @@ updates_itself() {
     sleep 3
 }
 
-echo "so far it takes $(load 6) %"
 echo "=== Bringing itself up to date"
 # An app accepts only archives that are signed like itself, and only the releases have this certificate. An app that was built on
 # the spot would refuse them, the tests see to that.
