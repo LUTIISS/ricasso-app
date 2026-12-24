@@ -36,6 +36,23 @@ fi
 # Which archive this is, and of which commit.
 mark() { echo "$commit $(sum dist/Ricasso.zip)"; }
 
+# Waits for a run on GitHub. Machines with macOS are rare at times, and a job that gets none within a quarter of an hour is
+# cancelled there. Such a one is started again. What has failed has failed.
+passes() {
+    local jobs
+    for _ in {1..12}; do
+        gh run watch "$1" --repo "$repository" --exit-status --interval 30 > /dev/null 2>&1 && return 0
+        jobs=$(gh run view "$1" --repo "$repository" --json status,jobs --jq '.status + ": " + ([.jobs[].conclusion] | join(" "))' || true)
+        # The connection has broken off, and the run goes on.
+        [[ "$jobs" == "completed: "* ]] || { sleep 60; continue; }
+        [[ "$jobs" == *cancelled* && "$jobs" != *failure* && "$jobs" != *timed_out* ]] || return 1
+        echo "No machine was free, asking again."
+        gh run rerun "$1" --repo "$repository" --failed > /dev/null
+        sleep 60
+    done
+    return 1
+}
+
 if [[ ! -f dist/tried || "$(cat dist/tried)" != "$(mark)" ]]; then
     tested=$(gh run list --repo "$repository" --workflow ci.yml --commit "$commit" --limit 1 --json conclusion --jq '.[0].conclusion')
     [[ "$tested" == success ]] || fail "CI has not passed on this commit. If it was not started for it: gh workflow run ci.yml -R $repository"
@@ -57,7 +74,7 @@ if [[ ! -f dist/tried || "$(cat dist/tried)" != "$(mark)" ]]; then
     gh release create "$tag" dist/Ricasso.zip dist/Ricasso-old.zip --repo "$repository" --draft --target "$commit" --title "V $version" --notes-file "$notes" > /dev/null
     run=$(gh workflow run clean-mac.yml --repo "$repository" -f draft="$tag" | grep -oE '[0-9]+$')
     echo "Trying it on clean Macs: https://github.com/$repository/actions/runs/$run"
-    gh run watch "$run" --repo "$repository" --exit-status --interval 30 > /dev/null || fail "a clean Mac has found something: https://github.com/$repository/actions/runs/$run"
+    passes "$run" || fail "a clean Mac has found something: https://github.com/$repository/actions/runs/$run"
     mark > dist/tried
 fi
 
