@@ -1,7 +1,8 @@
 name: CI
 
-# The tests, and after them the app itself on a clean Mac. Both on the oldest macOS that Ricasso runs on, and on the newest there is
-# here.
+# The tests, and after them the app itself on a clean Mac: on the oldest macOS that Ricasso runs on, and on the newest there is here.
+# One machine does both, because free machines with macOS are rare at times. A job that finds none within a quarter of an hour is
+# given up: start it again with "Re-run failed jobs".
 on:
   push:
     branches: [main]
@@ -18,36 +19,32 @@ permissions:
   contents: read
 
 jobs:
-  tests:
-    name: Tests on ${{ matrix.machine }}
+  mac:
+    name: ${{ matrix.machine }}
     runs-on: ${{ matrix.machine }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         machine: [macos-26, xcode-27]
     steps:
       - uses: actions/checkout@v7
+
       # The older Swift runs all tests in one process. The language is one for the whole process, and so is the keyboard.
-      - run: swift test --skip "RicassoEnglishTests|FocusTests"
-      - if: success() || failure()
+      - name: Tests
+        run: swift test --skip "RicassoEnglishTests|FocusTests"
+      - name: Tests in English
+        if: success() || failure()
         run: swift test --filter RicassoEnglishTests
-      - if: success() || failure()
+      - name: Tests with the keyboard
+        if: success() || failure()
         run: swift test --filter FocusTests
 
-  app:
-    name: The app on ${{ matrix.machine }}
-    runs-on: ${{ matrix.machine }}
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        machine: [macos-26, xcode-27]
-    steps:
-      - uses: actions/checkout@v7
-      - name: Build it, with a certificate made on the spot
+      - name: Build the app, with a certificate made on the spot
+        if: success() || failure()
         run: |
           ./Packaging/make-certificate.sh
           ./Packaging/build.sh
           cp dist/Ricasso.zip dist/Ricasso-old.zip .
       - uses: ./.github/actions/clean-mac
+        if: success() || failure()

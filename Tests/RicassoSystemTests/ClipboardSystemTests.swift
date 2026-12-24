@@ -316,6 +316,14 @@ import Testing
     }
 }
 
+/// A virtual Mac with macOS 27 cannot load the model for text, neither on the neural engine nor on the processor.
+private nonisolated let readsText: Bool = {
+    var (isVirtual, size) = (Int32(0), MemoryLayout<Int32>.size)
+    sysctlbyname("kern.hv_vmm_present", &isVirtual, &size, nil, 0)
+    if #available(macOS 27, *) { return isVirtual == 0 }
+    return true
+}()
+
 /// One after another, as in the app. Several at once on a Mac that is short of memory, and macOS refuses to load the model.
 @Suite(.serialized) struct ScreenToolsTests {
     /// Black text on white, the way it looks on a screen.
@@ -334,17 +342,17 @@ import Testing
         return try #require(bitmap.cgImage)
     }
 
-    @Test func `text on the screen is read in Russian and in English`() async throws {
+    @Test(.enabled(if: readsText)) func `text on the screen is read in Russian and in English`() async throws {
         let text = try await ScreenText.recognize(picture(of: "Крышку можно закрыть\nBuild finished"))
         #expect(text.contains("Крышку можно закрыть"))
         #expect(text.contains("Build finished"))
     }
 
-    @Test func `text is read without the neural engine too, for the moments when it refuses`() async throws {
+    @Test(.enabled(if: readsText)) func `text is read without the neural engine too, for the moments when it refuses`() async throws {
         #expect(try await ScreenText.recognize(picture(of: "Крышку можно закрыть"), onProcessor: true).contains("Крышку можно закрыть"))
     }
 
-    @Test func `an empty part of the screen gives nothing`() async throws {
+    @Test(.enabled(if: readsText)) func `an empty part of the screen gives nothing`() async throws {
         #expect(try await ScreenText.recognize(picture(of: "")).isEmpty)
     }
 
