@@ -45,12 +45,23 @@ import Testing
         let (russian, english) = (try Self.read("ru/index.html"), try Self.read("en/index.html"))
         #expect(Self.sections(russian).map(\.id) == Self.sections(english).map(\.id))
         #expect(Self.sections(russian).map(\.numbers) == Self.sections(english).map(\.numbers))
-        // The only Russian word on the English page is the way to the other one.
-        let words = english.replacingOccurrences(of: ">Русский</a>", with: "")
+        // The only Russian words on the English page are the way to the other one.
+        let words = english.replacingOccurrences(of: ">По-русски</a>", with: "")
         #expect(words.firstMatch(of: /[А-Яа-яЁё]/) == nil)
         let downloads = { (page: String) in Set(page.matches(of: /https:\/\/github\.com\/[^"]+\.zip/).map { String($0.0) }) }
         #expect(downloads(russian) == ["https://github.com/LUTIISS/ricasso-app/releases/latest/download/Ricasso.zip"])
         #expect(downloads(english) == downloads(russian))
+    }
+
+    @Test(arguments: [("ru", "en"), ("en", "ru")])
+    func `the strip at the end leads to the author, to the source and to the other language`(language: String, other: String) throws {
+        let page = try Self.read("\(language)/index.html")
+        let strip = try #require(page.firstMatch(of: /<footer[\s\S]*?<\/footer>/)).0
+        for link in ["href=\"https://ssadovskiy.com/\(language)/\"", "href=\"https://github.com/LUTIISS/ricasso-app\"", "class=\"language\" href=\"../\(other)/\" hreflang=\"\(other)\""] {
+            #expect(strip.contains(link), "\(link)")
+        }
+        // The counter knows the way to the other language by its class, and there is only this one.
+        #expect(page.matches(of: /class="language"/).count == 1)
     }
 
     @Test(arguments: ["ru", "en"])

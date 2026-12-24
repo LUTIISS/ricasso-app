@@ -111,7 +111,7 @@ section {
   gap: 18px;
   max-width: 27em;
 }
-section:last-child { min-height: 108vh; }
+section:last-child { min-height: 108vh; padding: 8vh 0 calc(var(--edge) + 26px); }
 /* The knife begins right next to these words. */
 #nozh p { max-width: min(18em, 27vw); }
 
@@ -155,8 +155,6 @@ a:hover { color: var(--blunt); }
 .button:hover { background: #fff; color: var(--sheet); }
 .button:active { transform: scale(0.98); }
 
-.language { position: absolute; top: calc(var(--edge) + 26px); left: calc(var(--binding) + 3vw); z-index: 2; }
-
 /* On every sheet but the first and the last, which have a button of their own. It sits where a drawing has its title. */
 .corner {
   position: fixed;
@@ -175,6 +173,11 @@ a:hover { color: var(--blunt); }
 .corner.on { opacity: 1; visibility: visible; transition: opacity 0.35s, background-color 0.15s, color 0.15s; }
 .corner:hover { background: var(--line); color: var(--sheet); }
 
+/* The strip along the lower edge of the last sheet. It is as wide as the sheet, and the words stay in the middle of the rest. */
+footer { display: flex; flex-wrap: wrap; gap: 6px 28px; width: calc(94vw - var(--binding) - var(--edge)); margin-top: auto; padding-top: 10px; }
+footer > :last-child { margin-left: auto; }
+section:last-child h2 { margin-top: auto; }
+
 /* A narrow sheet: the drawing on top, the words slide out from under it. */
 
 @media (max-width: 1000px) and (max-aspect-ratio: 3/2), (max-aspect-ratio: 11/10) {
@@ -184,11 +187,12 @@ a:hover { color: var(--blunt); }
   .veil { display: none; }
   main { width: auto; padding: calc(var(--high) + var(--edge)) 26px 0; }
   section { min-height: calc(100svh - var(--high)); justify-content: flex-start; padding: 26px 0 60px; max-width: 620px; margin: 0 auto; gap: 14px; scroll-margin-top: calc(var(--high) + var(--edge)); }
-  section:last-child { min-height: 0; padding-bottom: 80px; }
+  section:last-child { min-height: 0; padding: 26px 0 80px; }
+  footer { width: auto; }
+  footer > :last-child { margin-left: 0; }
   #nozh p { max-width: 18em; }
   h1 { font-size: clamp(64px, 20vw, 120px); }
   h2 { font-size: clamp(42px, 11vw, 64px); }
-  .language { top: calc(var(--edge) + 14px); left: calc(var(--edge) + 18px); }
   .corner { display: none; }
   .stage img { top: 14%; right: 5%; width: 90%; }
 }
@@ -210,12 +214,13 @@ a:hover { color: var(--blunt); }
   body { font-size: 14.5px; }
   main { padding-left: calc(var(--binding) + 4vw); }
   section { gap: 8px; padding: 24px 0; }
+  section:last-child { padding-bottom: calc(var(--edge) + 14px); }
+  footer { column-gap: 14px; }
   h1 { font-size: 56px; }
   h2 { font-size: 29px; }
   li { grid-template-columns: 21px 1fr; gap: 9px; }
   li::before { width: 21px; height: 21px; font-size: 14px; }
   .button { padding: 9px 18px 8px; border-radius: 9px; }
-  .language { top: calc(var(--edge) + 12px); left: calc(var(--binding) + 4vw); }
   .corner { display: none; }
 }
 
