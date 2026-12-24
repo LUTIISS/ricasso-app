@@ -15,6 +15,16 @@ keys() { osascript -e "tell application \"System Events\" to keystroke \"$1\" us
 key() { osascript -e "tell application \"System Events\" to key code $1" || wrong "Could not press the key $1"; }
 in_front() { osascript -e 'tell application "System Events" to name of first process whose frontmost is true'; }
 
+# load <seconds>: how much of one core the app takes, in percent.
+load() {
+    local pid before
+    pid=$(pgrep -x Ricasso | head -1)
+    spent() { ps -o cputime= -p "$pid" | awk -F: '{ print $1 * 60 + $2 }'; }
+    before=$(spent)
+    sleep "$1"
+    awk -v a="$before" -v b="$(spent)" -v s="$1" 'BEGIN { printf "%.2f", (b - a) / s * 100 }'
+}
+
 # level [seconds] [what]: how loud it is. While macOS waits for an answer about the microphone, the device stands still.
 level() {
     sox -q -t coreaudio "BlackHole 2ch" -n trim 0 "${1:-1.5}" stat > /tmp/level.txt 2>&1 &

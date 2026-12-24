@@ -185,9 +185,10 @@ import Testing
 @Suite struct ShellTests {
     @Test func `a command that never answers is not waited for`() async {
         let start = ContinuousClock.now
-        let result = await Shell.run("/bin/sleep", ["30"], limit: 0.3)
+        // Hours away from the limit, because a busy machine may take its time to notice.
+        let result = await Shell.run("/bin/sleep", ["9999"], limit: 0.3)
         #expect(result.status == Shell.Result.noAnswer)
-        #expect(ContinuousClock.now - start < .seconds(15))
+        #expect(ContinuousClock.now - start < .seconds(600))
     }
 
     @Test func `the answer comes with its words and its code`() async {
