@@ -76,7 +76,7 @@ The typeface on the page is OpenGost Type B by Nikita Volchenkov, under the [SIL
 
 Something does not work? [Tell me](https://github.com/LUTIISS/ricasso-app/issues).
 
-Made by [Sergey Sadovskiy](https://ssadovskiy.com/en/).
+Made by [ssadovskiy.com](https://ssadovskiy.com/en/).
 
 ---
 
@@ -156,4 +156,4 @@ swift test                        # все тесты, минута или дв�
 
 Что-то не работает? [Напиши](https://github.com/LUTIISS/ricasso-app/issues).
 
-Сделал [Сергей Садовский](https://ssadovskiy.com/ru/).
+Автор: [ssadovskiy.com](https://ssadovskiy.com/ru/).
